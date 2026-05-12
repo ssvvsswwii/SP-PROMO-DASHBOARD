@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromoDesk 2026 — Sales Promotion Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #f7f5f0;
+  --surface:  #ffffff;
+  --surface2: #f0ede6;
+  --border:   #e2ddd5;
+  --border2:  #ccc8bf;
+  --text:     #1a1814;
+  --text2:    #6b6760;
+  --text3:    #aaa79f;
+  --accent:   #c8440a;
+  --accent2:  #e8520f;
+  --accent-bg:#fff0eb;
+  --promo:    #1a56a0;
+  --promo-bg: #eef4ff;
+  --gift:     #1a7a3c;
+  --gift-bg:  #edfaf3;
+  --lucky:    #8a4700;
+  --lucky-bg: #fff7ed;
+  --radius:   12px;
+  --radius-sm:8px;
+  --shadow:   0 1px 3px rgba(0,0,0,.07), 0 4px 16px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex}
+
+/* ── Sidebar ── */
+#sidebar {
+  width: 260px; flex-shrink: 0; background: var(--text);
+  display: flex; flex-direction: column; padding: 28px 0;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.logo { padding: 0 24px 28px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.logo-mark { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -.5px; }
+.logo-mark span { color: #f5a470; }
+.logo-sub { font-size: 11px; color: rgba(255,255,255,.35); margin-top: 3px; font-family: 'DM Mono', monospace; letter-spacing: .04em; }
+
+.side-section { padding: 20px 16px 4px; }
+.side-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.25); padding: 0 8px; margin-bottom: 6px; }
+.month-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; transition: background .12s; margin-bottom: 2px; }
+.month-item:hover { background: rgba(255,255,255,.06); }
+.month-item.active { background: var(--accent); }
+.month-item-name { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.7); }
+.month-item.active .month-item-name { color: #fff; font-weight: 600; }
+.month-count { font-size: 11px; font-family: 'DM Mono', monospace; background: rgba(255,255,255,.1); color: rgba(255,255,255,.5); padding: 2px 7px; border-radius: 20px; }
+.month-item.active .month-count { background: rgba(255,255,255,.2); color: #fff; }
+
+.side-divider { border: none; border-top: 1px solid rgba(255,255,255,.06); margin: 16px; }
+
+.side-nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 24px; font-size: 13px; color: rgba(255,255,255,.55); cursor: pointer; transition: all .12s; }
+.side-nav-item:hover { color: rgba(255,255,255,.85); }
+.side-nav-item.active { color: #fff; font-weight: 500; }
+.side-nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .7; }
+.side-nav-item.active svg { opacity: 1; }
+
+/* ── Main ── */
+#main { flex: 1; min-width: 0; padding: 36px 40px; }
+
+/* ── Page header ── */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 32px; }
+.page-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; }
+.page-title span { color: var(--accent); }
+.page-subtitle { font-size: 13px; color: var(--text2); margin-top: 5px; }
+
+/* ── Metrics ── */
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 32px; }
+.metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; transition: box-shadow .15s; }
+.metric-card:hover { box-shadow: var(--shadow); }
+.metric-card-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+.metric-card-value { font-size: 32px; font-weight: 700; font-family: 'Syne', sans-serif; letter-spacing: -.5px; }
+.metric-card-value.accent { color: var(--accent); }
+.metric-card-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* ── Two-column layout ── */
+.content-grid { display: grid; grid-template-columns: 1fr 360px; gap: 20px; align-items: start; }
+
+/* ── List panel ── */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.panel-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+.panel-header h2 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+.panel-body { padding: 16px 22px; }
+
+.section-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin: 16px 0 8px; }
+.section-label:first-child { margin-top: 0; }
+
+.promo-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 8px; transition: border-color .12s, box-shadow .12s; }
+.promo-card:hover { border-color: var(--border2); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.promo-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.promo-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.promo-dates { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: 'DM Mono', monospace; }
+.promo-desc { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.55; }
+.promo-budget { font-size: 11px; color: var(--text3); margin-top: 6px; font-family: 'DM Mono', monospace; }
+.promo-card-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+.badge-promo { background: var(--promo-bg); color: var(--promo); }
+.badge-gift  { background: var(--gift-bg);  color: var(--gift);  }
+.badge-lucky { background: var(--lucky-bg); color: var(--lucky); }
+.icon-btn { background: none; border: none; cursor: pointer; color: var(--text3); display: flex; align-items: center; padding: 4px; border-radius: 6px; transition: all .12s; }
+.icon-btn:hover { background: #ffeaea; color: #c0392b; }
+
+.empty-state { text-align: center; padding: 52px 20px; }
+.empty-icon { font-size: 36px; margin-bottom: 12px; opacity: .35; }
+.empty-state p { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+/* ── Add form panel ── */
+.form-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); position: sticky; top: 36px; }
+.form-panel .panel-header { background: var(--text); border-radius: var(--radius) var(--radius) 0 0; border-color: transparent; }
+.form-panel .panel-header h2 { color: #fff; font-size: 15px; }
+.form-panel .panel-body { padding: 20px; }
+
+.type-tabs { display: flex; gap: 6px; margin-bottom: 18px; }
+.type-tab { flex: 1; padding: 8px 6px; font-size: 12px; font-weight: 600; text-align: center; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; transition: all .12s; font-family: 'DM Sans', sans-serif; }
+.type-tab:hover { border-color: var(--border2); }
+.type-tab.active[data-t="promo"] { background: var(--promo-bg); color: var(--promo); border-color: var(--promo); }
+.type-tab.active[data-t="gift"]  { background: var(--gift-bg);  color: var(--gift);  border-color: var(--gift);  }
+.type-tab.active[data-t="lucky"] { background: var(--lucky-bg); color: var(--lucky); border-color: var(--lucky); }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+.field input, .field textarea, .field select {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 13px; padding: 9px 12px; outline: none; transition: border-color .12s;
+  -webkit-appearance: none;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent); background: #fff; }
+.field textarea { height: 76px; resize: vertical; line-height: 1.5; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.submit-btn { width: 100%; padding: 12px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; border: none; border-radius: var(--radius-sm); cursor: pointer; font-family: 'Syne', sans-serif; letter-spacing: .02em; transition: background .12s, transform .1s; margin-top: 4px; }
+.submit-btn:hover { background: var(--accent2); }
+.submit-btn:active { transform: scale(0.99); }
+
+/* ── Overview page ── */
+#view-overview { display: none; }
+.ov-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+.ov-month-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .1s; }
+.ov-month-row:last-child { border-bottom: none; }
+.ov-month-row:hover { background: var(--bg); }
+.ov-month-name { font-size: 14px; font-weight: 600; min-width: 100px; }
+.ov-month-budget { font-size: 12px; color: var(--text2); font-family: 'DM Mono', monospace; min-width: 90px; }
+.ov-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.mini-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.ov-no-entries { font-size: 12px; color: var(--text3); }
+.big-stat { padding: 24px; border-bottom: 1px solid var(--border); }
+.big-stat-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); margin-bottom: 8px; }
+.big-stat-value { font-family: 'Syne', sans-serif; font-size: 38px; font-weight: 800; letter-spacing: -1px; color: var(--accent); }
+.big-stat-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.type-breakdown { padding: 20px; }
+.type-breakdown-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.type-breakdown-row:last-child { border-bottom: none; }
+.type-breakdown-label { font-size: 13px; font-weight: 500; }
+.type-breakdown-val { font-size: 20px; font-weight: 700; font-family: 'Syne', sans-serif; }
+
+/* ── Toast ── */
+#toast { position: fixed; bottom: 28px; right: 28px; background: var(--text); color: #fff; font-size: 13px; padding: 12px 18px; border-radius: var(--radius-sm); transform: translateY(70px); opacity: 0; transition: all .25s; pointer-events: none; z-index: 200; }
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 1100px) {
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .content-grid { grid-template-columns: 1fr; }
+  .form-panel { position: static; }
+}
+@media (max-width: 768px) {
+  #sidebar { display: none; }
+  #main { padding: 24px 20px; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .ov-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Promo<span>Desk</span></div>
+    <div class="logo-sub">2026 Sales Calendar</div>
+  </div>
+
+  <div class="side-section">
+    <div class="side-label">Navigation</div>
+    <div class="side-nav-item active" id="nav-monthly" onclick="setPage('monthly')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Monthly View
+    </div>
+    <div class="side-nav-item" id="nav-overview" onclick="setPage('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Year Overview
+    </div>
+  </div>
+
+  <hr class="side-divider">
+
+  <div class="side-section">
+    <div class="side-label">Months</div>
+    <div id="month-nav"></div>
+  </div>
+</nav>
+
+<!-- Main -->
+<main id="main">
+
+  <!-- Monthly View -->
+  <div id="view-monthly">
+    <div class="page-header">
+      <div>
+        <div class="page-title" id="page-title">June <span>2026</span></div>
+        <div class="page-subtitle" id="page-subtitle">0 entries this month</div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-card-label">Promotions</div><div class="metric-card-value" id="m-promo">0</div><div class="metric-card-sub">across all months</div></div>
+      <div class="metric-card"><div class="metric-card-label">Free Gifts</div><div class="metric-card-value" id="m-gift">0</div><div class="metric-card-sub">across all months</div></div>
+      <div class="metric-card"><div class="metric-card-label">Lucky Draws</div><div class="metric-card-value" id="m-lucky">0</div><div class="metric-card-sub">across all months</div></div>
+      <div class="metric-card"><div class="metric-card-label">Total Budget</div><div class="metric-card-value accent" id="m-budget">BND$0</div><div class="metric-card-sub">year to date</div></div>
+    </div>
+
+    <div class="content-grid">
+      <!-- Left: list -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="list-title">June 2026 — Entries</h2>
+          <span id="list-count" style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace">0 entries</span>
+        </div>
+        <div class="panel-body" id="list-body"></div>
+      </div>
+
+      <!-- Right: form -->
+      <div class="form-panel panel">
+        <div class="panel-header">
+          <h2>➕ Add New Entry</h2>
+        </div>
+        <div class="panel-body">
+          <div class="type-tabs">
+            <button class="type-tab active" data-t="promo" onclick="setType('promo')">🏷 Promo</button>
+            <button class="type-tab" data-t="gift" onclick="setType('gift')">🎁 Gift</button>
+            <button class="type-tab" data-t="lucky" onclick="setType('lucky')">🎟 Lucky Draw</button>
+          </div>
+          <div class="field"><label>Name / Title *</label><input type="text" id="f-name" placeholder="e.g. Mid-Year Mega Sale"></div>
+          <div class="field-row">
+            <div class="field"><label>Start Date</label><input type="date" id="f-start"></div>
+            <div class="field"><label>End Date</label><input type="date" id="f-end"></div>
+          </div>
+          <div class="field"><label>Description / Terms</label><textarea id="f-desc" placeholder="Eligibility, conditions, redemption steps..."></textarea></div>
+          <div class="field-row">
+            <div class="field"><label>Budget (BND$)</label><input type="number" id="f-budget" placeholder="0" min="0"></div>
+            <div class="field"><label id="extra-label">Discount %</label><input type="text" id="f-extra" placeholder="e.g. 20%"></div>
+          </div>
+          <button class="submit-btn" onclick="addEntry()">Add to <span id="btn-month">June</span> →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overview View -->
+  <div id="view-overview">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Year <span>Overview</span></div>
+        <div class="page-subtitle">Full 2026 promotion calendar at a glance</div>
+      </div>
+    </div>
+
+    <div class="ov-grid">
+      <div class="panel">
+        <div class="panel-header"><h2>Monthly Breakdown</h2></div>
+        <div id="ov-months"></div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:16px">
+          <div class="big-stat">
+            <div class="big-stat-label">Total Budget</div>
+            <div class="big-stat-value" id="ov-budget">BND$0</div>
+            <div class="big-stat-sub">committed across 2026</div>
+          </div>
+          <div class="type-breakdown">
+            <div class="type-breakdown-row"><span class="type-breakdown-label" style="color:var(--promo)">🏷 Promotions</span><span class="type-breakdown-val" id="ov-promo">0</span></div>
+            <div class="type-breakdown-row"><span class="type-breakdown-label" style="color:var(--gift)">🎁 Free Gifts</span><span class="type-breakdown-val" id="ov-gift">0</span></div>
+            <div class="type-breakdown-row"><span class="type-breakdown-label" style="color:var(--lucky)">🎟 Lucky Draws</span><span class="type-breakdown-val" id="ov-lucky">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast">✓ Entry added</div>
+
+<script>
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FULL   = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SK = 'promodesk_web_2026_v1';
+
+let data = {};
+let currentMonth = new Date().getMonth();
+let currentType = 'promo';
+let currentPage = 'monthly';
+
+function save() { try { localStorage.setItem(SK, JSON.stringify(data)); } catch(e){} }
+function load() { try { const d = localStorage.getItem(SK); if(d) data = JSON.parse(d); } catch(e){ data={}; } }
+function key(m) { return 'm'+m; }
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function fmt(s) { if(!s) return ''; const [y,m,d]=s.split('-'); return `${d} ${MONTHS[parseInt(m)-1]} ${y}`; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function setPage(p) {
+  currentPage = p;
+  document.getElementById('view-monthly').style.display = p==='monthly' ? 'block' : 'none';
+  document.getElementById('view-overview').style.display = p==='overview' ? 'block' : 'none';
+  document.getElementById('nav-monthly').classList.toggle('active', p==='monthly');
+  document.getElementById('nav-overview').classList.toggle('active', p==='overview');
+  if (p==='overview') renderOverview();
+}
+
+function setType(t) {
+  currentType = t;
+  document.querySelectorAll('.type-tab').forEach(el => el.classList.toggle('active', el.dataset.t===t));
+  const labels = {promo:'Discount %', gift:'Gift Value', lucky:'Prize Pool'};
+  const ph = {promo:'e.g. 20%', gift:'e.g. BND$50', lucky:'e.g. BND$500'};
+  document.getElementById('extra-label').textContent = labels[t];
+  document.getElementById('f-extra').placeholder = ph[t];
+}
+
+function selectMonth(m) {
+  currentMonth = m;
+  setPage('monthly');
+  renderAll();
+  document.getElementById('f-name').focus();
+}
+
+function addEntry() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { document.getElementById('f-name').focus(); document.getElementById('f-name').style.borderColor='var(--accent)'; return; }
+  document.getElementById('f-name').style.borderColor='';
+  if (!data[key(currentMonth)]) data[key(currentMonth)] = [];
+  data[key(currentMonth)].push({
+    type: currentType, name,
+    start: document.getElementById('f-start').value,
+    end:   document.getElementById('f-end').value,
+    desc:  document.getElementById('f-desc').value.trim(),
+    budget: document.getElementById('f-budget').value,
+    extra:  document.getElementById('f-extra').value.trim(),
+    id: Date.now()
+  });
+  save();
+  ['f-name','f-start','f-end','f-desc','f-budget','f-extra'].forEach(id => document.getElementById(id).value='');
+  showToast('✓ Entry added to ' + MONTHS[currentMonth]);
+  renderAll();
+}
+
+function removeEntry(month, id) {
+  if (!confirm('Delete this entry?')) return;
+  data[key(month)] = (data[key(month)]||[]).filter(i => i.id !== id);
+  save(); renderAll();
+}
+
+function renderSidebar() {
+  const nav = document.getElementById('month-nav');
+  nav.innerHTML = '';
+  for (let m = 0; m < 12; m++) {
+    const items = data[key(m)] || [];
+    const div = document.createElement('div');
+    div.className = 'month-item' + (m===currentMonth?' active':'');
+    div.innerHTML = `<span class="month-item-name">${FULL[m]}</span>${items.length ? `<span class="month-count">${items.length}</span>` : ''}`;
+    div.onclick = () => selectMonth(m);
+    nav.appendChild(div);
+  }
+}
+
+function renderList() {
+  const items = data[key(currentMonth)] || [];
+  document.getElementById('page-title').innerHTML = `${FULL[currentMonth]} <span>2026</span>`;
+  document.getElementById('page-subtitle').textContent = `${items.length} entr${items.length===1?'y':'ies'} this month`;
+  document.getElementById('list-title').textContent = `${FULL[currentMonth]} 2026 — Entries`;
+  document.getElementById('list-count').textContent = `${items.length} entr${items.length===1?'y':'ies'}`;
+  document.getElementById('btn-month').textContent = MONTHS[currentMonth];
+  // default date
+  const d = document.getElementById('f-start');
+  if (!d.value) d.value = `2026-${String(currentMonth+1).padStart(2,'0')}-01`;
+
+  const body = document.getElementById('list-body');
+  if (!items.length) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No entries for <strong>${FULL[currentMonth]}</strong> yet.<br>Use the form on the right to add promotions, gifts, or lucky draws.</p></div>`;
+    return;
+  }
+  const groups = {promo: items.filter(i=>i.type==='promo'), gift: items.filter(i=>i.type==='gift'), lucky: items.filter(i=>i.type==='lucky')};
+  const labels = {promo:'Promotions', gift:'Free Gifts', lucky:'Lucky Draws'};
+  const bc = {promo:'badge-promo', gift:'badge-gift', lucky:'badge-lucky'};
+  let html = '';
+  for (const [type, list] of Object.entries(groups)) {
+    if (!list.length) continue;
+    html += `<div class="section-label">${labels[type]}</div>`;
+    list.forEach(item => {
+      const ds = item.start && item.end ? `${fmt(item.start)} – ${fmt(item.end)}` : item.start ? `From ${fmt(item.start)}` : '';
+      html += `<div class="promo-card">
+        <div class="promo-card-top">
+          <div style="flex:1;min-width:0">
+            <div class="promo-name">${esc(item.name)}</div>
+            ${ds ? `<div class="promo-dates">${ds}</div>` : ''}
+          </div>
+          <div class="promo-card-actions">
+            ${item.extra ? `<span class="badge ${bc[type]}">${esc(item.extra)}</span>` : ''}
+            <button class="icon-btn" onclick="removeEntry(${currentMonth},${item.id})" title="Delete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+        </div>
+        ${item.desc ? `<div class="promo-desc">${esc(item.desc)}</div>` : ''}
+        ${item.budget ? `<div class="promo-budget">Budget: BND$${Number(item.budget).toLocaleString()}</div>` : ''}
+      </div>`;
+    });
+  }
+  body.innerHTML = html;
+}
+
+function renderMetrics() {
+  let promo=0, gift=0, lucky=0, budget=0;
+  for (const k in data) (data[k]||[]).forEach(i => {
+    if(i.type==='promo') promo++;
+    else if(i.type==='gift') gift++;
+    else if(i.type==='lucky') lucky++;
+    if(i.budget) budget += Number(i.budget)||0;
+  });
+  document.getElementById('m-promo').textContent = promo;
+  document.getElementById('m-gift').textContent = gift;
+  document.getElementById('m-lucky').textContent = lucky;
+  document.getElementById('m-budget').textContent = 'BND$'+budget.toLocaleString();
+}
+
+function renderOverview() {
+  let promo=0, gift=0, lucky=0, budget=0;
+  for (const k in data) (data[k]||[]).forEach(i => {
+    if(i.type==='promo') promo++;
+    else if(i.type==='gift') gift++;
+    else if(i.type==='lucky') lucky++;
+    if(i.budget) budget += Number(i.budget)||0;
+  });
+  document.getElementById('ov-budget').textContent = 'BND$'+budget.toLocaleString();
+  document.getElementById('ov-promo').textContent = promo;
+  document.getElementById('ov-gift').textContent = gift;
+  document.getElementById('ov-lucky').textContent = lucky;
+
+  let html = '';
+  for (let m=0; m<12; m++) {
+    const items = data[key(m)] || [];
+    const promos = items.filter(i=>i.type==='promo').length;
+    const gifts  = items.filter(i=>i.type==='gift').length;
+    const luckys = items.filter(i=>i.type==='lucky').length;
+    const bud = items.reduce((s,i) => s+(Number(i.budget)||0), 0);
+    html += `<div class="ov-month-row" onclick="selectMonth(${m})">
+      <div class="ov-month-name">${FULL[m]}</div>
+      <div class="ov-month-budget">${bud ? 'BND$'+bud.toLocaleString() : '—'}</div>
+      <div class="ov-badges">
+        ${promos ? `<span class="mini-badge badge-promo">${promos} promo${promos>1?'s':''}</span>` : ''}
+        ${gifts  ? `<span class="mini-badge badge-gift">${gifts} gift${gifts>1?'s':''}</span>` : ''}
+        ${luckys ? `<span class="mini-badge badge-lucky">${luckys} draw${luckys>1?'s':''}</span>` : ''}
+        ${!items.length ? `<span class="ov-no-entries">No entries</span>` : ''}
+      </div>
+    </div>`;
+  }
+  document.getElementById('ov-months').innerHTML = html;
+}
+
+function renderAll() { renderSidebar(); renderList(); renderMetrics(); }
+
+load();
+renderAll();
+setPage('monthly');
+</script>
+</body>
+</html>
